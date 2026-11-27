@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trp trans photo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 600; }
+    main { max-width: 1040px; margin: 24px auto; padding: 0 16px; }
+    section { display: none; background: var(--surface); padding: 20px; border-radius: 10px; border: 1px solid var(--border); }
+    section.active { display: block; }
+    .rule-card { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .rule-card:last-child { border-bottom: none; }
+    .rule-body { white-space: pre-line; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    #maintenanceBanner {
+      display: none;
+      background: #7c2d12;
+      color: #ffedd5;
+      padding: 12px 20px;
+      border-bottom: 1px solid #ea580c;
+    }
+  </style>
+</head>
+<body>
+  <div id="maintenanceBanner">
+    <strong id="maintTitle"></strong>: <span id="maintMsg"></span>
+  </div>
+
+  <header>
+    <div class="brand" id="siteTitle">Голубинск-трансфото</div>
+    <nav>
+      <button type="button" data-tab="catalog" class="active" id="navCatalog">Каталог</button>
+      <button type="button" data-tab="rules" id="navRules">Правила</button>
+      <button type="button" data-tab="account" id="navAccount">Аккаунт</button>
+      <label for="langSelect" class="muted" id="langLabel">Язык:</label>
+      <select id="langSelect" aria-label="Language selector">
+        <option value="ru">Русский</option>
+        <option value="by">Беларуская</option>
+      </select>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-catalog" class="active">
+      <h1 id="catalogHeading">Голубинск-трансфото</h1>
+      <p class="muted" id="catalogSub">База фотографий городского транспорта игрового проекта Roblox (RU / BY).</p>
+    </section>
+
+    <section id="tab-rules">
+      <h2 id="rulesHeading">Правила публикации фотографий</h2>
+      <div class="muted" id="rulesMeta"></div>
+      <div id="rulesList"></div>
+    </section>
+
+    <section id="tab-account">
+      <h2 id="accountHeading">Управление аккаунтом</h2>
+      <p class="muted" id="accountNote">Действия над профилем применяются в текущей сессии.</p>
+      <button type="button" id="btnDeleteAccount">Удалить аккаунт</button>
+      <div id="accountStatus" class="muted" style="margin-top: 10px;"></div>
+    </section>
+  </main>
+
+  <script src="ru.js"></script>
+  <script src="by.js"></script>
+  <script>
+    const ALLOWED_LANGS = ['ru', 'by'];
+    const UI_TEXT = {
+      ru: {
+        siteTitle: 'Голубинск-трансфото',
+        navCatalog: 'Каталог',
+        navRules: 'Правила',
+        navAccount: 'Аккаунт',
+        langLabel: 'Язык:',
+        catalogHeading: 'Голубинск-трансфото',
+        catalogSub: 'База фотографий городского транспорта игрового проекта Roblox.',
+        accountHeading: 'Управление аккаунтом',
+        accountNote: 'Здесь доступно удаление профиля пользователя.',
+        deleteAccount: 'Удалить аккаунт',
+        confirmDelete: 'Вы уверены, что хотите удалить аккаунт на «Голубинск-трансфото»?',
+        accountDeleted: 'Запрос на удаление аккаунта выполнен.',
+        revisionPrefix: 'Редакция правил:'
+      },
+      by: {
+        siteTitle: 'Голубінск-трансфота',
+        navCatalog: 'Каталог',
+        navRules: 'Правілы',
+        navAccount: 'Акаўнт',
+        langLabel: 'Мова:',
+        catalogHeading: 'Голубінск-трансфота',
+        catalogSub: 'База фатаграфій гарадскога транспарту гульнявога праекта Roblox.',
+        accountHeading: 'Кіраванне акаўнтам',
+        accountNote: 'Тут даступна выдаленне профілю карыстальніка.',
+        deleteAccount: 'Выдаліць акаўнт',
+        confirmDelete: 'Вы ўпэўнены, што хочаце выдаліць акаўнт на «Голубінск-трансфота»?',
+        accountDeleted: 'Запыт на выдаленне акаўнта выкананы.',
+        revisionPrefix: 'Рэдакцыя правілаў:'
+      }
+    };
+
+    let currentLang = 'ru';
+    let rulesData = null;
+
+    function normalizeLang(code) {
+      return ALLOWED_LANGS.includes(code) ? code : 'ru';
+    }
+
+    function applyLanguage(lang) {
+      currentLang = normalizeLang(lang);
+      document.documentElement.lang = currentLang === 'by' ? 'be' : 'ru';
+      localStorage.setItem('golubinsk_lang', currentLang);
+      document.getElementById('langSelect').value = currentLang;
+
+      const t = UI_TEXT[currentLang];
+      document.title = t.siteTitle;
+      document.getElementById('siteTitle').textContent = t.siteTitle;
+      document.getElementById('navCatalog').textContent = t.navCatalog;
+      document.getElementById('navRules').textContent = t.navRules;
+      document.getElementById('navAccount').textContent = t.navAccount;
+      document.getElementById('langLabel').textContent = t.langLabel;
+      document.getElementById('catalogHeading').textContent = t.catalogHeading;
+      document.getElementById('catalogSub').textContent = t.catalogSub;
+      document.getElementById('accountHeading').textContent = t.accountHeading;
+      document.getElementById('accountNote').textContent = t.accountNote;
+      document.getElementById('btnDeleteAccount').textContent = t.deleteAccount;
+
+      renderRules();
+    }
+
+    function renderRules() {
+      if (!rulesData) return;
+      const isBy = currentLang === 'by';
+      const title = isBy && rulesData.title_by ? rulesData.title_by : rulesData.title;
+      const revLabel = UI_TEXT[currentLang].revisionPrefix;
+      document.getElementById('rulesHeading').textContent = title || '';
+      document.getElementById('rulesMeta').textContent = rulesData.revision ? `${revLabel} ${rulesData.revision}` : '';
+
+      const listEl = document.getElementById('rulesList');
+      listEl.innerHTML = '';
+      (rulesData.rules || []).forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'rule-card';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = isBy && item.title_by ? item.title_by : item.title;
+
+        const body = document.createElement('div');
+        body.className = 'rule-body';
+        body.textContent = isBy && item.body_by ? item.body_by : item.body;
+
+        card.appendChild(h3);
+        card.appendChild(body);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadRulesAndMaintenance() {
+      try {
+        const res = await fetch('rules.json', { cache: 'no-store' });
+        if (res.ok) {
+          rulesData = await res.json();
+          renderRules();
+        }
+      } catch (e) {
+        console.error('Failed to load rules.json:', e);
+      }
+
+      try {
+        const mRes = await fetch('maintenance.json', { cache: 'no-store' });
+        if (mRes.ok) {
+          const m = await mRes.json();
+          const banner = document.getElementById('maintenanceBanner');
+          if (m && m.enabled) {
+            const isBy = currentLang === 'by';
+            document.getElementById('maintTitle').textContent = isBy && m.title_by ? m.title_by : (m.title || '');
+            document.getElementById('maintMsg').textContent = isBy && m.message_by ? m.message_by : (m.message || '');
+            banner.style.display = 'block';
+          } else {
+            banner.style.display = 'none';
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load maintenance.json:', e);
+      }
+    }
+
+    function deleteAccount() {
+      const msg = UI_TEXT[currentLang].confirmDelete;
+      if (!window.confirm(msg)) return;
+      document.getElementById('accountStatus').textContent = UI_TEXT[currentLang].accountDeleted;
+    }
+
+    document.querySelectorAll('nav button[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('nav button[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('main section').forEach((sec) => sec.classList.toggle('active', sec.id === `tab-${tab}`));
+      });
+    });
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      applyLanguage(e.target.value);
+      loadRulesAndMaintenance();
+    });
+
+    document.getElementById('btnDeleteAccount').addEventListener('click', deleteAccount);
+
+    const savedLang = normalizeLang(localStorage.getItem('golubinsk_lang') || navigator.language?.slice(0, 2));
+    applyLanguage(savedLang);
+    loadRulesAndMaintenance();
+  </script>
+</body>
+</html>
